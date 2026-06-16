@@ -1,0 +1,5 @@
+# Replace with your actual package name — must match project.godot and Play Console
+package_name "com.yourname.endlessrunner"
+
+# Path to your Google Play API JSON key (written by CI from secret)
+json_key_file "fastlane/play-store-key.json"

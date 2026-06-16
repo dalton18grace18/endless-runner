@@ -1,0 +1,69 @@
+default_platform(:android)
+
+platform :android do
+
+  # ------------------------------------------------------------------
+  # LANE: deploy
+  # Uploads the pre-built AAB to Play Store Internal Testing track.
+  # Run locally: bundle exec fastlane deploy
+  # Run in CI: called automatically by GitHub Actions after build job.
+  # ------------------------------------------------------------------
+  desc "Upload AAB to Play Store Internal Testing"
+  lane :deploy do
+    upload_to_play_store(
+      track: "internal",                      # internal → alpha → beta → production
+      aab: "bin/endless-runner.aab",
+      release_status: "draft",               # change to "completed" when ready to go live
+      skip_upload_apk: true,
+      skip_upload_metadata: true,            # set false after first upload to sync store listing
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+      json_key: "fastlane/play-store-key.json"
+    )
+  end
+
+  # ------------------------------------------------------------------
+  # LANE: promote_to_alpha
+  # After internal testing passes, run this to promote to alpha.
+  # Run locally: bundle exec fastlane promote_to_alpha
+  # ------------------------------------------------------------------
+  desc "Promote latest internal build to Alpha"
+  lane :promote_to_alpha do
+    upload_to_play_store(
+      track: "internal",
+      track_promote_to: "alpha",
+      json_key: "fastlane/play-store-key.json"
+    )
+  end
+
+  # ------------------------------------------------------------------
+  # LANE: promote_to_production
+  # When you're confident, ship it.
+  # Run locally: bundle exec fastlane promote_to_production
+  # ------------------------------------------------------------------
+  desc "Promote latest alpha to Production"
+  lane :promote_to_production do
+    upload_to_play_store(
+      track: "alpha",
+      track_promote_to: "production",
+      rollout: "0.1",    # start with 10% rollout — safe for first release
+      json_key: "fastlane/play-store-key.json"
+    )
+  end
+
+  # ------------------------------------------------------------------
+  # LANE: validate
+  # Dry-run — validates credentials and AAB without uploading.
+  # Useful for testing your CI setup before first real deploy.
+  # ------------------------------------------------------------------
+  desc "Validate credentials and AAB without uploading"
+  lane :validate do
+    upload_to_play_store(
+      validate_only: true,
+      aab: "bin/endless-runner.aab",
+      track: "internal",
+      json_key: "fastlane/play-store-key.json"
+    )
+  end
+
+end
